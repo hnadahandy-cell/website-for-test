@@ -11,7 +11,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <div className="flex gap-6 font-medium">
             <a href="/" className="hover:text-green-200 transition-colors">الرئيسية</a>
-            <a href="/about" className="hover:text-green-200 transition-colors">عن المنصة</a>
             <a href="/units" className="hover:text-green-200 transition-colors">الوحدات</a>
           </div><a href="/about" className="hover:text-green-200 transition-colors">الاختبارات</a>
         </nav>

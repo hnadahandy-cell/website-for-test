@@ -1,130 +1,133 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export default function ExamPage() {
-  // بنك الأسئلة من منهج التربية الزراعية في مصر
-  const questions = [
-    {
-      id: 1,
-      question: "ما هي الخاصية التي تميز سطح منخفض الفيوم؟",
-      options: ["الاستواء التام", "وجود الجبال", "مدرجات واسعة"],
-      answer: "مدرجات واسعة"
-    },
-    {
-      id: 2,
-      question: "تتكون التربة الطينية في مصر من نسبة كبيرة من...",
-      options: ["الرمال", "الصلصال", "الحصى"],
-      answer: "الصلصال"
-    },
-    {
-      id: 3,
-      question: "يتركز سكان البيئة الزراعية بشكل أكبر في منطقة...",
-      options: ["الصحراء الشرقية", "الدلتا", "الواحات"],
-      answer: "الدلتا"
-    },
-    {
-      id: 4,
-      question: "ما هي المشكلة الناتجة عن بناء البيوت فوق الأراضي الزراعية؟",
-      options: ["الزحف العمراني", "الصرف الزراعي", "تلوث المياه"],
-      answer: "الزحف العمراني"
-    }
-  ];
-
+  const [isClient, setIsClient] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [isCorrect, setIsCorrect] = useState(null);
 
-  const handleAnswerClick = (selectedOption) => {
-    if (selectedOption === questions[currentQuestion].answer) {
-      setScore(score + 1);
-    }
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-    const nextQuestion = currentQuestion + 1;
-    if (nextQuestion < questions.length) {
-      setCurrentQuestion(nextQuestion);
-    } else {
-      setShowResult(true);
+  const questions = [
+    {
+      id: 1,
+      question: "تبدو الدلتا على شكل مثلث كبير يمتد رأسه عند مدينة...",
+      options: ["الإسكندرية", "القاهرة", "دمياط", "رشيد"],
+      answer: "القاهرة",
+      color: "bg-emerald-500"
+    },
+    {
+      id: 2,
+      question: "أي من المحافظات التالية لا تنتمي لمحافظات الدلتا؟",
+      options: ["الدقهلية", "المنوفية", "المنيا", "القليوبية"],
+      answer: "المنيا",
+      color: "bg-blue-500"
+    },
+    {
+      id: 3,
+      question: "تتميز التربة في الوادي والدلتا بأنها تربة طينية خصبة بسبب زيادة نسبة...",
+      options: ["الرمال", "الحصى", "الصلصال", "الأملاح"],
+      answer: "الصلصال",
+      color: "bg-amber-500"
+    },
+    {
+      id: 4,
+      question: "من العادات الإيجابية لسكان البيئة الزراعية...",
+      options: ["عمالة الأطفال", "الزواج المبكر", "التعاون بين الجيران", "تفضيل الذكور"],
+      answer: "التعاون بين الجيران",
+      color: "bg-purple-500"
+    },
+    {
+      id: 5,
+      question: "المشكلة التي تنشأ نتيجة استخدام مياه الري الدائم والري بالغمر هي...",
+      options: ["التصحر", "تدهور التربة", "الزحف العمراني", "تلوث المياه"],
+      answer: "تدهور التربة",
+      color: "bg-red-500"
     }
+  ];
+
+  const handleAnswerClick = (option) => {
+    if (selectedAnswer !== null) return;
+    setSelectedAnswer(option);
+    const correct = (option === questions[currentQuestion].answer);
+    setIsCorrect(correct);
+    if (correct) setScore((s) => s + 1);
+
+    setTimeout(() => {
+      if (currentQuestion + 1 < questions.length) {
+        setCurrentQuestion((q) => q + 1);
+        setSelectedAnswer(null);
+        setIsCorrect(null);
+      } else {
+        setShowResult(true);
+      }
+    }, 1000);
   };
 
   const resetQuiz = () => {
     setCurrentQuestion(0);
     setScore(0);
     setShowResult(false);
+    setSelectedAnswer(null);
+    setIsCorrect(null);
   };
 
+  if (!isClient) return null;
+
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-6" dir="rtl">
-      <div className="max-w-2xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden border border-gray-100">
-        
-        {/* Header Section */}
-        <div className="bg-blue-600 p-8 text-white text-center">
-          <h1 className="text-3xl font-bold mb-2 text-white">الاختبار النهائي</h1>
-          <p className="opacity-90">اختبر معلوماتك في مادة التربية الزراعية</p>
-        </div>
-
-        <div className="p-8">
-          {showResult ? (
-            /* Result Screen */
-            <div className="text-center py-10">
-              <div className="text-7xl mb-6">🎉</div>
-              <h2 className="text-3xl font-bold text-gray-800 mb-2 font-bold">انتهى الاختبار بنجاح!</h2>
-              <p className="text-2xl text-blue-600 font-bold mb-8">
-                لقد حصلت على: {score} من {questions.length}
-              </p>
-              
-              <div className="flex flex-col gap-4">
-                <button 
-                  onClick={resetQuiz}
-                  className="bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all text-xl"
-                >
-                  إعادة المحاولة
-                </button>
-                <Link href="/units">
-                  <button className="w-full bg-gray-100 text-gray-700 px-8 py-4 rounded-2xl font-bold hover:bg-gray-200 transition-all text-xl">
-                    العودة لصفحة الوحدات
-                  </button>
-                </Link>
-              </div>
+    <div className="min-h-screen bg-slate-100 py-12 px-4" dir="rtl" suppressHydrationWarning>
+      <div className="max-w-3xl mx-auto">
+        {!showResult ? (
+          <>
+            <div className="mb-6 bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center border-b-4 border-blue-200">
+              <span className="font-bold text-gray-600">
+                {"السؤال"} {currentQuestion + 1} {"من"} {questions.length}
+              </span>
+              <span className="text-blue-600 font-bold">{"النقاط:"} {score}</span>
             </div>
-          ) : (
-            /* Quiz Content */
-            <div>
-              {/* Progress Bar */}
-              <div className="mb-8">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-blue-700 font-bold">السؤال {currentQuestion + 1}</span>
-                  <span className="text-gray-400">من أصل {questions.length}</span>
-                </div>
-                <div className="w-full bg-gray-100 h-3 rounded-full">
-                  <div 
-                    className="bg-blue-500 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
-                  ></div>
+
+            <div className="bg-white shadow-2xl rounded-[2rem] overflow-hidden">
+              <div className={`${questions[currentQuestion].color} p-10 text-white text-center`}>
+                <h1 className="text-3xl font-black">{"تحدي الزراعة الذكي 💡"}</h1>
+              </div>
+
+              <div className="p-8">
+                <h2 className="text-2xl font-bold text-center mb-8">{questions[currentQuestion].question}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {questions[currentQuestion].options.map((opt, i) => (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswerClick(opt)}
+                      disabled={selectedAnswer !== null}
+                      className={`p-6 rounded-2xl border-2 text-xl font-bold transition-all ${
+                        selectedAnswer === opt 
+                        ? (isCorrect ? "bg-green-50 border-green-500 text-green-700" : "bg-red-50 border-red-500 text-red-700")
+                        : "border-gray-100 hover:border-blue-400"
+                      }`}
+                    >
+                      {opt} {selectedAnswer === opt && (isCorrect ? "✅" : "❌")}
+                    </button>
+                  ))}
                 </div>
               </div>
-
-              {/* Question Text */}
-              <h2 className="text-2xl font-bold text-gray-900 mb-10 leading-relaxed text-right">
-                {questions[currentQuestion].question}
-              </h2>
-
-              {/* Options List */}
-              <div className="grid gap-4">
-                {questions[currentQuestion].options.map((option, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleAnswerClick(option)}
-                    className="w-full text-right p-5 rounded-2xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-xl font-medium text-gray-700 hover:text-blue-800"
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
             </div>
-          )}
-        </div>
+          </>
+        ) : (
+          <div className="bg-white p-12 rounded-[2rem] text-center shadow-2xl">
+            <h2 className="text-4xl font-black mb-6">{"النتيجة النهائية"}</h2>
+            <div className="text-6xl font-black text-blue-600 mb-10">{score} {"/"} {questions.length}</div>
+            <div className="flex flex-col gap-4">
+              <button onClick={resetQuiz} className="bg-blue-600 text-white py-4 rounded-2xl font-bold text-xl">{"إعادة الاختبار 🔄"}</button>
+              <Link href="/units" className="bg-slate-800 text-white py-4 rounded-2xl font-bold text-xl">{"العودة للوحدات 🏠"}</Link>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
